@@ -1,0 +1,17 @@
+read_restart release.restart
+kspace_style pppm 1.0e-5
+neighbor 2.0 bin
+neigh_modify delay 0 every 1 check yes
+comm_modify cutoff 15.0
+timestep 0.5
+thermo 2000
+thermo_style custom step atoms temp pe etotal press density lx ly lz
+thermo_modify flush yes lost error
+fix prod all nvt temp 94.0 94.0 100.0
+restart 100000 rolling_001.*.restart
+dump trj all custom 2000 trajectory_001.lammpstrj id mol type x y z ix iy iz
+dump_modify trj sort id format float %.10g
+run 200000
+write_data final_001.data
+write_restart checkpoint_001.restart
+print "MATCHED_PRODUCTION_DONE_001"

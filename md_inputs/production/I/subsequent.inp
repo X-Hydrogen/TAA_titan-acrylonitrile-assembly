@@ -1,0 +1,17 @@
+read_restart production_{previous}.restart
+kspace_style pppm 1.0e-5
+neighbor 2.0 bin
+neigh_modify delay 0 every 1 check yes
+comm_modify cutoff 15.0
+thermo 1000
+thermo_style custom step atoms temp pe etotal press pxx pyy pzz density lx ly lz
+thermo_modify flush yes lost error
+timestep 0.5
+fix eq all nvt temp 94.0 94.0 100.0
+dump traj all custom 2000 production_{block}.lammpstrj id mol type x y z ix iy iz
+dump_modify traj sort id
+restart 40000 production_{block}_a.restart production_{block}_b.restart
+run 200000
+write_data production_{block}.data
+write_restart production_{block}.restart
+print "MATCHED_PRODUCTION_BLOCK_COMPLETE_{block}"

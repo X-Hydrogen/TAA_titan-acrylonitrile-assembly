@@ -1,0 +1,40 @@
+units real
+atom_style full
+boundary p p p
+pair_style lj/cut/coul/long 8.0 8.0
+pair_modify mix geometric
+bond_style harmonic
+angle_style harmonic
+dihedral_style opls
+special_bonds lj/coul 0.0 0.0 0.5
+read_data initial.data
+kspace_style pppm 1.0e-5
+neighbor 2.0 bin
+neigh_modify delay 0 every 1 check yes
+comm_modify cutoff 15.0
+thermo 1000
+thermo_style custom step atoms temp pe etotal press pxx pyy pzz density lx ly lz
+thermo_modify flush yes lost error
+timestep 0.5
+min_style cg
+min_modify dmax 0.02
+minimize 1.0e-7 1.0e-5 3000 30000
+velocity all create 94.0 426681 mom yes rot yes dist gaussian
+fix safe all nve/limit 0.02
+fix thermal all langevin 94.0 94.0 100.0 426692 zero yes
+run 10000
+unfix safe
+unfix thermal
+reset_timestep 0
+group AN type 5 6 7 8 9
+fix layer AN spring/self 0.2 z
+fix eq all nvt temp 94.0 94.0 100.0
+dump prep all custom 10000 preparation.lammpstrj id mol type x y z ix iy iz
+dump_modify prep sort id
+restart 100000 preparation_a.restart preparation_b.restart
+run 400000
+unfix layer
+unfix eq
+write_data preparation.data
+write_restart preparation.restart
+print "INTERFACE_PREPARATION_COMPLETE_NOT_PRODUCTION"

@@ -1,0 +1,43 @@
+units real
+atom_style full
+boundary p p p
+pair_style lj/cut/coul/long 8.0 8.0
+pair_modify mix geometric
+bond_style harmonic
+angle_style harmonic
+dihedral_style opls
+special_bonds lj/coul 0.0 0.0 0.5
+read_data initial.data
+kspace_style pppm 1.0e-5
+neighbor 2.0 bin
+neigh_modify delay 0 every 1 check yes
+comm_modify cutoff 15.0
+timestep 0.5
+thermo 2000
+thermo_style custom step atoms temp pe etotal press density lx ly lz
+thermo_modify flush yes lost error
+min_style cg
+min_modify dmax 0.02
+minimize 1e-7 1e-5 3000 30000
+velocity all create 94.0 28804 mom yes rot yes dist gaussian
+fix safe all nve/limit 0.02
+fix thermal all langevin 94.0 94.0 100.0 28815 zero yes
+run 10000
+unfix safe
+unfix thermal
+reset_timestep 0
+group an type 5 6 7 8 9
+fix preparation an spring/self 0.2 z
+fix eq all nvt temp 94.0 94.0 100.0
+restart 100000 prepared.*.restart
+dump prep all custom 10000 preparation.lammpstrj id mol type x y z ix iy iz
+dump_modify prep sort id format float %.10g
+run 400000
+unfix preparation
+unfix eq
+undump prep
+restart 0
+reset_timestep 0
+write_data release.data
+write_restart release.restart
+print "MATCHED_SLAB_PREPARATION_DONE"

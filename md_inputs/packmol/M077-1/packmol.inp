@@ -1,0 +1,23 @@
+tolerance 1.8
+filetype xyz
+output packed.xyz
+seed 17189
+nloop 500
+maxit 100
+pbc 0 0 -80 32 32 80
+structure CH4.xyz
+ number 435
+ inside box 0 0 -14.8486858032 32 32 14.8486858032
+end structure
+structure C2H6.xyz
+ number 77
+ inside box 0 0 -14.8486858032 32 32 14.8486858032
+end structure
+structure upper_AN.xyz
+ number 1
+ fixed 0 0 0 0 0 0
+end structure
+structure lower_AN.xyz
+ number 1
+ fixed 0 0 0 0 0 0
+end structure
